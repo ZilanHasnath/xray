@@ -71,6 +71,18 @@ function drawWindow(rect) {
   drawFrame(ctx, rect);
 }
 
+function drawCursor({ x, y }) {
+  ctx.save();
+  ctx.strokeStyle = '#fff';
+  ctx.fillStyle = '#d93838';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function render(track, time) {
   requestAnimationFrame((next) => render(track, next));
   if (video.readyState < 2) return;
@@ -78,6 +90,7 @@ function render(track, time) {
   const dt = Math.min(64, time - previous);
   previous = time;
   const view = viewport();
+  motion.measureIn(view.w);
 
   if (video.currentTime !== lastTime) {
     lastTime = video.currentTime;
@@ -92,7 +105,7 @@ function render(track, time) {
   }
 
   const { face, hands } = motion.step(time, dt);
-  windows.updateHands(hands.filter((hand) => time - hand.seen < 120));
+  windows.updateHands(hands.filter((hand) => time - hand.seen < 600));
 
   drawVideo(view);
   if (face) {
@@ -101,6 +114,7 @@ function render(track, time) {
     ctx.globalAlpha = 1;
   }
 
+  windows.cursors().forEach(drawCursor);
   const rects = windows.list();
   if (!rects.length) return;
   layerCtx.clearRect(0, 0, size.width, size.height);
@@ -120,7 +134,8 @@ async function openCamera(deviceId) {
   });
   video.srcObject = stream;
   await video.play();
-  $('hint').textContent = stream.getVideoTracks()[0].label || 'Camera';
+  $('hint').textContent = 'Pinch, move, then release';
+  $('hint').title = stream.getVideoTracks()[0].label;
 }
 
 const stopCamera = () => video.srcObject?.getTracks().forEach((track) => track.stop());

@@ -65,6 +65,7 @@ export function createWindows() {
       saved = [];
       drafts.clear();
     },
+    cursors: () => [...drafts].filter(([id]) => id !== 'pointer').map(([, draft]) => draft.end),
     list: () => [...saved, ...[...drafts.values()].map((d) => normalizeRect(d.start, d.end))],
   };
 }
