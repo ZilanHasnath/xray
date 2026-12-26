@@ -4,7 +4,7 @@ import { createSkull } from './skull.js';
 import { createHandFactory } from './hand.js';
 
 const CAMERA_FOV = 63;
-const MAX_WIDTH = 1280;
+const MAX_WIDTH = window.matchMedia('(pointer: coarse)').matches ? 800 : 1280;
 
 export async function createXray() {
   const loader = new GLTFLoader();

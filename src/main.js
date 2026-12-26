@@ -15,17 +15,19 @@ let xray = null;
 const windows = createWindows();
 const motion = createMotion();
 
+const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
 let mirrored = true;
 let lastTime = -1;
 let previous = 0;
 let size = null;
 
 function fitCanvas() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  const ratio = Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.5);
   const { clientWidth: width, clientHeight: height } = canvas;
   if (size) windows.scale(width / size.width, height / size.height);
+  if (size?.width !== width) motion.reset();
   size = { width, height };
-  motion.reset();
   [canvas, layer].forEach((target) => {
     target.width = width * ratio;
     target.height = height * ratio;
@@ -134,7 +136,7 @@ async function openCamera(deviceId) {
   });
   video.srcObject = stream;
   await video.play();
-  $('hint').textContent = 'Pinch, move, then release';
+  $('hint').textContent = isTouch ? 'Drag with your finger or pinch' : 'Pinch, move, then release';
   $('hint').title = stream.getVideoTracks()[0].label;
 }
 
@@ -203,6 +205,7 @@ canvas.addEventListener('pointercancel', () => windows.finish('pointer'));
 window.addEventListener('resize', fitCanvas);
 
 $('start').addEventListener('click', start);
+$('fullscreen').hidden = !document.documentElement.requestFullscreen;
 $('switch').addEventListener('click', switchCamera);
 $('clear').addEventListener('click', windows.clear);
 $('mirror').addEventListener('click', () => {

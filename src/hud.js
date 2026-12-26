@@ -87,7 +87,10 @@ export function drawReadout(ctx, rect, stats, time) {
   ];
   const width = 100;
   const fitsRight = rect.x + rect.w + width + 12 < ctx.canvas.clientWidth;
-  const x = fitsRight ? rect.x + rect.w + 12 : Math.max(8, rect.x - width - 12);
+  const fitsLeft = rect.x - width - 12 >= 0;
+  let x = rect.x + 8;
+  if (fitsRight) x = rect.x + rect.w + 12;
+  else if (fitsLeft) x = rect.x - width - 12;
 
   ctx.save();
   ctx.font = '10px ui-monospace, monospace';
