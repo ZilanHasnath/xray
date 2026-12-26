@@ -109,6 +109,51 @@ function render(track, time) {
   if (face) drawReadout(ctx, rects.at(-1), measure(face.points, view.w), time);
 }
 
+async function openCamera(deviceId) {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' }),
+    },
+    audio: false,
+  });
+  video.srcObject = stream;
+  await video.play();
+  $('hint').textContent = stream.getVideoTracks()[0].label || 'Camera';
+}
+
+const stopCamera = () => video.srcObject?.getTracks().forEach((track) => track.stop());
+
+async function switchCamera() {
+  const button = $('switch');
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const cameras = devices.filter((device) => device.kind === 'videoinput');
+  if (cameras.length < 2) {
+    $('hint').textContent = 'No other camera found';
+    return;
+  }
+
+  const current = video.srcObject.getVideoTracks()[0].getSettings().deviceId;
+  const index = cameras.findIndex((camera) => camera.deviceId === current);
+  button.disabled = true;
+  stopCamera();
+  try {
+    for (let step = 1; step <= cameras.length; step++) {
+      try {
+        await openCamera(cameras[(index + step) % cameras.length].deviceId);
+        break;
+      } catch (error) {
+        $('hint').textContent = `Could not open camera: ${error.message}`;
+      }
+    }
+    lastTime = -1;
+    motion.reset();
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function start() {
   const button = $('start');
   const status = $('status');
@@ -116,12 +161,7 @@ async function start() {
   status.textContent = 'Loading camera and tracking models...';
 
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
-      audio: false,
-    });
-    video.srcObject = stream;
-    await video.play();
+    await openCamera();
     const [track, anatomy] = await Promise.all([createTracker(), createXray()]);
     xray = anatomy;
     $('gate').hidden = true;
@@ -130,7 +170,7 @@ async function start() {
     previous = performance.now();
     requestAnimationFrame((time) => render(track, time));
   } catch (error) {
-    video.srcObject?.getTracks().forEach((t) => t.stop());
+    stopCamera();
     status.textContent = `Could not start: ${error.message}`;
     button.disabled = false;
   }
@@ -148,6 +188,7 @@ canvas.addEventListener('pointercancel', () => windows.finish('pointer'));
 window.addEventListener('resize', fitCanvas);
 
 $('start').addEventListener('click', start);
+$('switch').addEventListener('click', switchCamera);
 $('clear').addEventListener('click', windows.clear);
 $('mirror').addEventListener('click', () => {
   mirrored = !mirrored;
