@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>X-Ray Window</title>
+  <meta name="description" content="Pinch to open a live X-ray window over your webcam.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <video id="camera" playsinline muted></video>
+
+  <div id="gate">
+    <h1>X-Ray Window</h1>
+    <p id="status">Your video is processed on this device and never uploaded.</p>
+    <button id="start" type="button">Start camera</button>
+  </div>
+
+  <nav id="toolbar" hidden>
+    <span class="hint">Pinch and drag, or drag with the mouse</span>
+    <button id="record" type="button">Record</button>
+    <button id="clear" type="button">Clear</button>
+    <button id="mirror" type="button">Mirror</button>
+    <button id="fullscreen" type="button">Fullscreen</button>
+  </nav>
+
+  <a id="credit" href="NOTICE.md">Anatomy: BodyParts3D, CC BY-SA</a>
+
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

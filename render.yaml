@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: xray-window
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
